@@ -456,6 +456,20 @@ main#guide {
   white-space: nowrap;
 }
 
+#more {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-data);
+  color: var(--color-ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  transition: color var(--duration) var(--ease-out);
+}
+
+#more:hover { color: var(--color-accent-deep); }
+
 .sheet {
   display: grid;
   grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
