@@ -1,5 +1,5 @@
 <!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content="#f2eee3"><meta name=referrer content=no-referrer><meta name=robots content="noindex,nofollow"><title>Guías de armado · pix.chile</title>
-<link rel=stylesheet href="estilos.css?v=piezas">
+<link rel=stylesheet href="estilos.css?v=planos1">
 <div id=home>
 <header class=topbar>
   <div class=brand>
@@ -8,8 +8,8 @@
     <span class=brand-tag>guías de armado</span>
   </div>
   <span class=grow></span>
-  <button id=local type=button><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Abrir .vox</button>
-  <input id=files type=file accept=".vox" multiple hidden>
+  <button id=local type=button><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Abrir VOX o PNG</button>
+  <input id=files type=file accept=".vox,.png" multiple hidden>
 </header>
 <h1>Guías de armado</h1>
 <label id=find>
@@ -21,6 +21,54 @@
 <div id=list></div>
 </div>
 <div id=tip role=status hidden></div>
+<main id="mosaic" hidden>
+  <header class="topbar">
+    <button id="mBack" class="btn-icon" aria-label="Volver al inicio">←</button>
+    <h1 id="mTitle"></h1>
+    <small id="mStats"></small>
+    <a href="https://pixchile.github.io/figuras/" target="_blank" rel="noopener">Ver más diseños</a>
+  </header>
+  <div class="mLayout">
+    <div class="mMain">
+      <div class="mTools">
+        <div id="mRead" role="status"></div>
+        <button id="mMode" aria-pressed="false">Por filas</button>
+      </div>
+      <div id="mView"><canvas id="mCanvas" tabindex="0" aria-label="Plano de bloques. Usa las flechas para seleccionar una pieza, más y menos para ampliar o reducir y cero para ajustar."></canvas></div>
+      <div class="mNav">
+        <button id="mPrev" aria-label="Fila anterior">↑</button>
+        <b id="mRow"></b>
+        <input id="mRange" type="range" min="1" aria-label="Fila">
+        <button id="mNext" aria-label="Fila siguiente">↓</button>
+      </div>
+    </div>
+    <div class="mSide">
+      <div class="mPanel">
+        <div class="mTools"><b>Tramos de la fila</b><small id="mCount"></small></div>
+        <div id="mRuns"></div>
+        <p>Los tramos indican columnas de izquierda a derecha. Toca uno para ubicarlo.</p>
+      </div>
+      <div class="mPanel">
+        <div class="mTools"><b>Piezas por color</b><button id="mClear">Ver todas</button></div>
+        <div id="mColors"></div>
+        <p>Elige un color para destacar sus piezas.</p>
+      </div>
+      <details class="mPanel" id="mAdjust" hidden>
+        <summary>Ajustar colores</summary>
+        <p id="mInfo"></p>
+        <label><input type="checkbox" id="mReduce"> Usar los cinco colores principales</label>
+        <div id="mMap"></div>
+        <button id="mSave">Guardar PNG</button>
+        <p>Solo en este dispositivo. Cada píxel visible equivale a una pieza. Se omiten opacidades inferiores al 50 %.</p>
+      </details>
+      <details class="mPanel"><summary>Cómo usar el plano</summary>
+        <p>Las columnas X y las filas Y empiezan en 1, arriba a la izquierda. Cada cinco celdas hay una línea más marcada.</p>
+        <p>Pellizca o usa la rueda para acercarte. Arrastra para desplazarte. Al ampliar aparecen los números de color. Dos toques o doble clic restauran la vista.</p>
+        <p>Selecciona una celda para ver su color y posición. Con el teclado puedes usar las flechas, +, − y 0.</p>
+      </details>
+    </div>
+  </div>
+</main>
 <main hidden id=guide>
 <header class="topbar guide-bar">
   <button id=back class=btn-icon type=button aria-label="Volver al inicio"><svg viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg></button>
@@ -131,6 +179,276 @@ const colors={},names={},tones={}
 for(const {number:k,name,color} of palette){
  names[k]=name;tones[k]=color;colors[k]='rgb('+color.join(',')+')'
 }
+// PNG con coordenadas desde 1. El índice 0 de la matriz representa una celda vacía.
+const mosaic=(()=>{
+ const canvas=$('mCanvas'), pen=canvas.getContext('2d'), panel=$('mosaic')
+ const clamp=(n,a,b)=>Math.min(b,Math.max(a,n))
+ const chip=k=>'<i class="mChip" style="background:'+colors[k]+'"></i>'
+ const counts=values=>{
+  const tally=new Map()
+  for(const k of values)if(k)tally.set(k,(tally.get(k)||0)+1)
+  return [...tally].sort((a,b)=>b[1]-a[1]||a[0]-b[0])
+ }
+ function nearest(pixel,options){
+  if(pixel===null)return 0
+  let best=0,distance=Infinity
+  for(const k of options){
+   const [r,g,b]=tones[k]
+   const d=(pixel[0]-r)**2+(pixel[1]-g)**2+(pixel[2]-b)**2
+   if(d<distance){best=k;distance=d}
+  }
+  return best
+ }
+ async function parse(bytes,local){
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+  const w=view.getUint32(16),h=view.getUint32(20)
+  if(!w||!h||w>256||h>256)throw Error('Usa un PNG de hasta 256 × 256 píxeles.')
+  const bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}))
+  const image=document.createElement('canvas')
+  image.width=w;image.height=h
+  const context=image.getContext('2d')
+  context.drawImage(bitmap,0,0);bitmap.close()
+  const rgba=context.getImageData(0,0,w,h).data
+  const pixels=[],ids=palette.map(p=>p.number)
+  for(let i=0;i<rgba.length;i+=4)pixels.push(rgba[i+3]<128?null:[rgba[i],rgba[i+1],rgba[i+2]])
+  const cells=pixels.map(p=>nearest(p,ids))
+  if(!cells.some(Boolean))throw Error('El PNG no tiene piezas visibles.')
+  return {flat:true,w,h,image,cells,pixels:local?pixels:null}
+ }
+ function thumbnail(data,target){
+  const c=target.getContext('2d')
+  target.width=target.clientWidth*2;target.height=target.clientHeight*2
+  const scale=.88*Math.min(target.width/data.w,target.height/data.h)
+  c.imageSmoothingEnabled=false
+  c.drawImage(data.image,(target.width-scale*data.w)/2,(target.height-scale*data.h)/2,scale*data.w,scale*data.h)
+ }
+ let data,item,w,h,cells,col,row,only=0,byRow=false,ox,oy,step,base,width,height
+ const gutter=32,pointers=new Map()
+ let lastTap=null,gesture=null,frame=0
+ function fit(){
+  if(panel.hidden||!data)return
+  width=canvas.clientWidth;height=canvas.clientHeight
+  if(width<=gutter||height<=gutter)return
+  const d=Math.min(3,devicePixelRatio||1)
+  canvas.width=Math.round(width*d);canvas.height=Math.round(height*d)
+  pen.setTransform(d,0,0,d,0,0)
+  base=Math.min((width-gutter-2)/w,(height-gutter-2)/h)
+  step=base;ox=gutter+(width-gutter-w*step)/2;oy=gutter+(height-gutter-h*step)/2
+  paint()
+ }
+ function constrain(){
+  function bound(offset,span,limit){
+   return span<=limit-gutter?gutter+(limit-gutter-span)/2:clamp(offset,limit-span,gutter)
+  }
+  ox=bound(ox,w*step,width);oy=bound(oy,h*step,height)
+ }
+ function requestPaint(){
+  if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint()})
+ }
+ function transform(oldCenter,newCenter,factor){
+  const size=clamp(step*factor,base,Math.max(base,72))
+  ox=newCenter.x-(oldCenter.x-ox)*size/step
+  oy=newCenter.y-(oldCenter.y-oy)*size/step
+  step=size;constrain();requestPaint()
+ }
+ function paint(){
+  if(!data||panel.hidden||!step)return
+  const c=pen,s=step,x0=clamp(Math.floor((gutter-ox)/s),0,w),y0=clamp(Math.floor((gutter-oy)/s),0,h)
+  const x1=Math.min(w,Math.ceil((width-ox)/s)),y1=Math.min(h,Math.ceil((height-oy)/s))
+  c.clearRect(0,0,width,height)
+  c.save();c.beginPath();c.rect(gutter,gutter,width-gutter,height-gutter);c.clip()
+  c.fillStyle='#fcfbf7';c.fillRect(ox,oy,w*s,h*s)
+  c.textAlign='center';c.textBaseline='middle';c.font='bold '+Math.min(22,Math.floor(s*.51))+'px monospace'
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+   const k=cells[y*w+x],px=ox+s*x,py=oy+s*y
+   if(!k)continue
+   c.globalAlpha=(only&&only!==k ? .16 : 1)*(byRow&&y!==row ? .22 : 1)
+   c.fillStyle=colors[k];c.fillRect(px,py,s+.18,s+.18)
+   if(s>=21){
+    const [r,g,b]=tones[k]
+    const dark=r*.213+g*.715+b*.072<143
+    if(dark){c.strokeStyle='#ffffff70';c.lineWidth=.8;c.strokeRect(px,py,s,s)}
+    c.fillStyle=dark?'#fff':'#181818'
+    c.fillText(String(k),px+s/2,py+s/2+.5)
+   }
+  }
+  c.globalAlpha=1
+  if(s>=4){
+   function line(a,b,x,y,n){
+    c.strokeStyle=n%5?'#302f293d':'#25261eb0';c.lineWidth=n%5?.7:1.3
+    c.beginPath();c.moveTo(a,b);c.lineTo(x,y);c.stroke()
+   }
+   for(let x=x0;x<=x1;x++)line(ox+s*x,oy,ox+s*x,oy+h*s,x)
+   for(let y=y0;y<=y1;y++)line(ox,oy+s*y,ox+w*s,oy+s*y,y)
+  }
+  const px=ox+col*s,py=oy+row*s
+  c.strokeStyle='#ae3d13';c.lineWidth=1.6;c.strokeRect(ox,py,w*s,s)
+  c.strokeStyle='white';c.lineWidth=4;c.strokeRect(px,py,s,s)
+  c.strokeStyle='#005bc5';c.lineWidth=2;c.strokeRect(px,py,s,s)
+  c.restore()
+  c.textAlign='center';c.textBaseline='middle';c.font='bold 11px monospace'
+  function ruler(horizontal,first,last,origin,selected){
+   const interval=[1,2,5,10,20,50,100,200].find(n=>n*s>=(horizontal?26:16))||256
+   const limit=horizontal?width:height,sel=origin+(selected+.5)*s
+   for(let i=first;i<last;i++){
+    let pos=origin+(i+.5)*s
+    if(pos<gutter||pos>limit)continue
+    const hot=i===selected
+    if(!hot&&((i+1)%interval&&i!==0||Math.abs(pos-sel)<(horizontal?26:16)))continue
+    pos=clamp(pos,gutter+3,limit-(horizontal?12:8))
+    const x=horizontal?pos:15,y=horizontal?15:pos
+    if(hot){c.fillStyle='#a33812';c.fillRect(x-13,y-10,26,20)}
+    c.fillStyle=hot?'#fff':'#48463d';c.fillText(String(i+1),x,y)
+   }
+  }
+  ruler(true,x0,x1,ox,col);ruler(false,y0,y1,oy,row)
+ }
+ function info(){
+  const k=cells[row*w+col]
+  $('mRead').innerHTML='<span>X '+(col+1)+' · Y '+(row+1)+'</span><span>'+(k?chip(k)+'#'+k+' '+names[k]:'Vacío')+'</span>'
+  $('mRow').textContent='Fila '+(row+1)+' de '+h
+  $('mRange').value=row+1;$('mPrev').disabled=!row;$('mNext').disabled=row===h-1
+  $('mMode').setAttribute('aria-pressed',String(byRow))
+  $('mMode').textContent=byRow?'Vista general':'Por filas'
+  const runs=$('mRuns');runs.replaceChildren()
+  let total=0
+  for(let i=0;i<w;){
+   const start=i,id=cells[row*w+i]
+   while(i<w&&cells[row*w+i]===id)i++
+   if(!id)continue
+   total+=i-start
+   const b=document.createElement('button')
+   b.className='mSwatch'+(col>=start&&col<i?' current':'')
+   b.innerHTML=chip(id)+(i===start+1?i:(start+1)+'–'+i)+' · #'+id
+   b.onclick=()=>{only=0;select(start,row,true)}
+   runs.append(b)
+  }
+  if(!total)runs.textContent='Fila vacía'
+  $('mCount').textContent=total+(total===1?' pieza':' piezas')
+  for(const b of $('mColors').children)b.setAttribute('aria-pressed',String(+b.dataset.k===only))
+  paint()
+ }
+ function select(x,y,reveal=false){
+  col=clamp(x,0,w-1);row=clamp(y,0,h-1)
+  if(reveal){
+   if(ox+col*step<gutter||ox+(col+1)*step>width)ox=(width+gutter)/2-(col+.5)*step
+   if(oy+row*step<gutter||oy+(row+1)*step>height)oy=(height+gutter)/2-(row+.5)*step
+   constrain()
+  }
+  try{localStorage.setItem('pix:2d:'+item.id,JSON.stringify([col,row]))}catch{}
+  info()
+ }
+ function recount(){
+  const list=counts(cells)
+  $('mStats').textContent=w+' × '+h+' · '+cells.filter(Boolean).length.toLocaleString('es-CL')+' piezas · '+list.length+(list.length===1?' color':' colores')
+  $('mColors').replaceChildren()
+  for(const [id,n] of list){
+   const b=document.createElement('button')
+   b.dataset.k=id;b.className='mSwatch'
+   b.innerHTML=chip(id)+'#'+id+' '+names[id]+'<b>'+n+'</b>'
+   b.onclick=()=>{only=only===id?0:id;info()}
+   $('mColors').append(b)
+  }
+  info()
+ }
+ function adjust(){
+  const common=counts(data.cells).slice(0,5).map(([k])=>k)
+  const groups=$('mReduce').checked?data.pixels.map(p=>nearest(p,common)):data.cells
+  const mapping=new Map()
+  $('mInfo').textContent='Revisa los colores antes de guardar. Cada grupo se puede reasignar a la paleta oficial.'
+  $('mMap').replaceChildren()
+  for(const [id,n] of counts(groups)){
+   const label=document.createElement('label'),menu=document.createElement('select')
+   label.innerHTML=chip(id)+'#'+id+' × '+n
+   for(const p of palette)menu.add(new Option('#'+p.number+' '+p.name,p.number,false,p.number===id))
+   menu.onchange=()=>{mapping.set(id,+menu.value);cells=groups.map(k=>mapping.get(k)??k);only=0;recount()}
+   label.append(menu);$('mMap').append(label)
+  }
+  cells=groups;only=0;recount()
+ }
+ $('mReduce').onchange=adjust
+ $('mSave').onclick=()=>{
+  if(!item.local)return
+  const output=document.createElement('canvas');output.width=w;output.height=h
+  const context=output.getContext('2d')
+  cells.forEach((k,i)=>{if(k){context.fillStyle=colors[k];context.fillRect(i%w,Math.floor(i/w),1,1)}})
+  const link=document.createElement('a');link.download=item.file;link.href=output.toDataURL('image/png');link.click()
+ }
+ function open(entry,model,direct){
+  data=model;item=entry;w=data.w;h=data.h;cells=data.cells
+  pointers.clear();gesture=lastTap=null;only=0;byRow=false
+  const first=cells.findIndex(Boolean)
+  col=first%w;row=Math.floor(first/w)
+  try{
+   const [x,y]=JSON.parse(localStorage.getItem('pix:2d:'+item.id))
+   if(Number.isInteger(x)&&x>=0&&x<w&&Number.isInteger(y)&&y>=0&&y<h){col=x;row=y}
+  }catch{}
+  $('mBack').hidden=direct;$('mTitle').textContent=item.title;$('mRange').max=h
+  $('mAdjust').hidden=!item.local;$('mAdjust').open=false;$('mReduce').checked=false
+  panel.hidden=false;fit()
+  if(item.local)adjust();else recount()
+ }
+ $('mBack').onclick=()=>{location.hash=''}
+ $('mPrev').onclick=()=>select(col,row-1,true)
+ $('mNext').onclick=()=>select(col,row+1,true)
+ $('mRange').oninput=e=>select(col,+e.target.value-1,true)
+ $('mClear').onclick=()=>{only=0;info()}
+ $('mMode').onclick=()=>{byRow=!byRow;select(col,row,true)}
+ const point=e=>{const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
+ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+ function position(){
+  const [a,b]=pointers.values()
+  return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,span:Math.max(1,distance(a,b))}:{...a,span:1}
+ }
+ canvas.onpointerdown=e=>{
+  if(e.button!==0||pointers.size===2)return
+  const p=point(e);pointers.set(e.pointerId,p);canvas.setPointerCapture(e.pointerId)
+  if(pointers.size>1)lastTap=null
+  gesture={start:p,prev:position(),moved:pointers.size>1,time:performance.now()}
+ }
+ canvas.onpointermove=e=>{
+  if(!pointers.has(e.pointerId))return
+  const p=point(e);pointers.set(e.pointerId,p)
+  if(!gesture.moved&&distance(p,gesture.start)<5)return
+  gesture.moved=true;lastTap=null
+  const now=position()
+  transform(gesture.prev,now,now.span/gesture.prev.span);gesture.prev=now
+ }
+ function releasePointer(e){
+  if(!pointers.delete(e.pointerId))return
+  if(pointers.size){gesture.prev=position();gesture.moved=true;return}
+  const p=point(e),time=performance.now()
+  if(e.type==='pointerup'&&!gesture.moved&&distance(p,gesture.start)<6&&time-gesture.time<600){
+   if(lastTap&&time-lastTap.time<330&&distance(lastTap,p)<16){
+    lastTap=null;fit()
+   }else{
+    lastTap={...p,time}
+    const x=Math.floor((p.x-ox)/step),y=Math.floor((p.y-oy)/step)
+    if(p.x>=gutter&&p.y>=gutter&&x>=0&&x<w&&y>=0&&y<h)select(x,y)
+   }
+  }
+  gesture=null
+ }
+ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=releasePointer
+ canvas.ondblclick=e=>{e.preventDefault();fit()}
+ canvas.addEventListener('wheel',e=>{
+  e.preventDefault()
+  const p=point(e),delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?height:1)
+  transform(p,p,Math.exp(-clamp(delta,-300,300)*(e.ctrlKey ? .01 : .002)))
+ },{passive:false})
+ canvas.onkeydown=e=>{
+  const arrow={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key]
+  if(arrow)select(col+arrow[0],row+arrow[1],true)
+  else if(e.key==='0')fit()
+  else if(['+','=','-'].includes(e.key)){
+   const p={x:width/2,y:height/2};transform(p,p,e.key==='-' ? .8 : 1.25)
+  }else return
+  e.preventDefault()
+ }
+ new ResizeObserver(()=>{if(!panel.hidden&&(canvas.clientWidth!==width||canvas.clientHeight!==height))fit()}).observe(canvas)
+ return {open,parse,thumbnail}
+})()
+
 function parseVox(bytes){
  const data=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
  const tag=i=>String.fromCharCode(...bytes.subarray(i,i+4)),u=i=>data.getUint32(i,true)
@@ -428,7 +746,7 @@ function add(file,read,local=false){
  const id=(local?'local/':'')+file
  entries.set(id,{id,file,title:file.slice(0,-4).replace(/[_-]+/g,' '),read,local})
 }
-function get(item){return item.data??=item.read().then(parseVox).catch(e=>{item.data=null;throw e})}
+function get(item){return item.data??=item.read().then(bytes=>bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71?mosaic.parse(bytes,item.local):parseVox(bytes)).catch(e=>{item.data=null;throw e})}
 function saved(item){
  try{return +localStorage.getItem('pix:'+item.id)||0}catch{return 0}
 }
@@ -439,7 +757,7 @@ function catalog(){
  $('find').hidden=!entries.size
  $('list').replaceChildren()
  $('status').classList.toggle('is-empty',!entries.size&&!q)
- $('status').textContent=items.length?items.length+(items.length==1?' figura':' figuras'):q?'No hay coincidencias. Prueba otro nombre.':'Escanea el código QR de tu figura para abrir su guía. También puedes probar con Abrir .vox.'
+ $('status').textContent=items.length?items.length+(items.length==1?' figura':' figuras'):q?'No hay coincidencias. Prueba otro nombre.':'Escanea el código QR de tu figura para abrir su guía. También puedes abrir un VOX o PNG local.'
  for(const item of items){
   let link=document.createElement('a')
   link.className='card';link.href='#'+encodeURIComponent(item.id)
@@ -451,6 +769,11 @@ function catalog(){
     const data=await get(item)
     if(!link.isConnected||$('home').hidden)return
     const canvas=link.querySelector('canvas')
+    if(data.flat){
+     mosaic.thumbnail(data,canvas)
+     meta.textContent=data.w+' × '+data.h+' · '+data.cells.filter(Boolean).length+' piezas · 2D'
+     return
+    }
     render(canvas,canvas.getContext('2d'),data.blocks,data.L,true,initialYaw(data),VIEW_TILT,1,0,[])
     meta.textContent=data.blocks.length+' piezas · '+data.L+' capas · '+data.ids.length+(data.ids.length==1?' color':' colores')
     const resume=saved(item)
@@ -468,6 +791,7 @@ function catalog(){
 let seq=0,directItem=null
 async function route(){
  let turn=++seq,item,viaLink=false
+ $('mosaic').hidden=true
  try{item=entries.get(decodeURIComponent(location.hash.slice(1)))}catch{}
  if(!item&&directItem){item=directItem;directItem=null;viaLink=true}
  $('tip').hidden=true;helpPanel.hidden=true;piecesPanel.hidden=true;document.body.className='';$('loadmsg').textContent=''
@@ -475,6 +799,11 @@ async function route(){
   try{
    const data=await get(item)
    if(turn!==seq)return
+   if(data.flat){
+    $('home').hidden=true;$('guide').hidden=true
+    document.title=item.title+' · pix.chile'
+    mosaic.open(item,data,viaLink);window.scrollTo(0,0);return
+   }
    ;({blocks,W,H,L,layers}=data);key='pix:'+item.id;n=Math.max(1,Math.min(L,saved(item)||1))
    $('back').hidden=viaLink
    $('home').hidden=true;$('guide').hidden=false
@@ -493,7 +822,7 @@ async function route(){
 $('query').oninput=catalog
 $('local').onclick=()=>$('files').click()
 $('files').onchange=e=>{
- for(let file of e.target.files)if(/\.vox$/i.test(file.name))add(file.name,async()=>new Uint8Array(await file.arrayBuffer()),true)
+ for(let file of e.target.files)if(/\.(vox|png)$/i.test(file.name))add(file.name,async()=>new Uint8Array(await file.arrayBuffer()),true)
  e.target.value='';$('query').value='';if(location.hash)location.hash='';else route()
 }
 $('back').onclick=()=>{if(location.search)history.replaceState(null,'',location.pathname);location.hash=''}
