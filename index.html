@@ -142,7 +142,7 @@ const orientations=new Map([
  ['494-d7ff4b2c',1],
  ['2628-27ff48fc',3]
 ])
-const VIEW_TILT=.28, DEFAULT_YAW=.45+Math.PI
+const VIEW_TILT=.28, DEFAULT_YAW=-(.45+Math.PI)
 function initialYaw({blocks}){
  let hash=0
  for(const [x,y,z] of blocks){
@@ -151,7 +151,7 @@ function initialYaw({blocks}){
  }
  const key=blocks.length+'-'+hash.toString(16)
  const turns=orientations.get(key)
- return turns===undefined?DEFAULT_YAW:.45+turns*Math.PI/2
+ return turns===undefined?DEFAULT_YAW:-(.45+turns*Math.PI/2)
 }
 let homeYaw=DEFAULT_YAW
 let picked=null,selected=0,hits=[],holding=null;let n=1,full=false,yaw=homeYaw,pitch=VIEW_TILT,zoom=1
@@ -217,7 +217,8 @@ function render(cv,cx,blocks,n,full,yaw,pitch,zoom,selected,hits,focusBlock=null
  if(!w||!h)return
  let a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(pitch),d=Math.sin(pitch)
  function rotate(x,y,z){let r=x*b+z*a;return [x*a-z*b,-r*d-y*c,r*c-y*d]}
- let points=blocks.filter(p=>full||p[2]<n).map(p=>[...rotate(p[0],p[2]*.72045,p[1]),p[3],p]).sort((i,j)=>j[2]-i[2])
+ // En planta (yaw = ±π, pitch = π/2), X crece a la derecha e Y hacia abajo, como en la plantilla.
+ let points=blocks.filter(p=>full||p[2]<n).map(p=>[...rotate(-p[0],p[2]*.72045,p[1]),p[3],p]).sort((i,j)=>j[2]-i[2])
  if(!points.length)return
  let bounds=[[Infinity,-Infinity],[Infinity,-Infinity]]
  for(const p of points)for(let i=0;i<2;i++){bounds[i][0]=Math.min(bounds[i][0],p[i]);bounds[i][1]=Math.max(bounds[i][1],p[i])}
