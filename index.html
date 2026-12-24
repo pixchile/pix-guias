@@ -1,24 +1,76 @@
-<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=referrer content=no-referrer><meta name=robots content="noindex,nofollow"><title>Guías de armado · pix.chile</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f5f5fa;color:#202036;font:15px system-ui,sans-serif}main{max-width:1040px;margin:auto;height:100dvh;min-height:560px;display:grid;grid-template-rows:auto 1fr auto;padding:0 22px}header,footer,section,.row,.tabs,button,.legend{display:flex;align-items:center;gap:10px}header{height:80px}h1{font-size:23px;letter-spacing:-1px;margin:0}small,.legend{color:#605f75;font-size:13px}.grow{flex:1}button{border:0;cursor:pointer;background:white;color:inherit;font:600 14px system-ui;border-radius:12px;padding:12px 16px;justify-content:center}button:disabled{opacity:.4;cursor:default}button:hover:enabled{filter:brightness(.95)}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#logo{background:#6045df;color:white;padding:9px;border-radius:13px;display:flex}#logo svg{width:26px;height:26px}article{display:grid;grid-template-columns:1fr 1.08fr;gap:16px;min-height:0}
-section{position:relative;flex-direction:column;padding:20px;background:white;border-radius:24px;border:1px solid #e6e5ef;min-height:0;overflow:hidden}.scene{background:radial-gradient(ellipse at 50% 40%,#fafaff,#e4dffa);border-color:#dfdaf6;justify-content:space-between}.tabs{background:#dbd6f1;padding:4px;gap:0;border-radius:13px}.tabs button,.legend button{padding:8px 14px;background:transparent;font-size:13px}.tabs [aria-pressed=true]{background:white;box-shadow:0 2px 4px #3331;color:#5135c9}.row{width:100%;justify-content:space-between;z-index:1}.scene canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}.scene small{pointer-events:none}.scene button.icon{padding:9px;background:#ffffffb0}.board{width:100%;min-height:0;flex:1;display:grid;place-items:center;position:relative}#grid{position:absolute;height:100%;width:100%;object-fit:contain}b{font-size:19px;letter-spacing:-.5px}.legend{gap:15px}.legend button{font-weight:500;gap:6px;padding:6px 0}.legend button[aria-pressed=false]{opacity:.52;text-decoration:line-through}i{display:inline-block;width:14px;height:14px;border-radius:4px;background:#d1d0df;border:1px solid #0001}.dot{background:#ff882b;border-radius:100%;width:11px;height:11px}#counts{display:flex;gap:10px;font-size:14px;font-weight:600}#counts span{display:flex;align-items:center;gap:5px}footer{padding:20px 0 max(20px,env(safe-area-inset-bottom));gap:22px}input{width:100%;accent-color:#6045df;margin:6px 0 0;cursor:pointer}#next{background:#6045df;color:white}footer button{min-width:144px;height:52px}body.large .scene,body.flat .plan{position:fixed;inset:0;border-radius:0;z-index:5}body.flat #focus,body.large #expand{color:#6146dc}#focus{padding:5px;background:#f3f2fa}body.flat footer{position:fixed;bottom:0;left:0;right:0;background:white;z-index:6;padding:10px}body.flat .plan{padding-bottom:85px}
-@media(max-width:700px) and (orientation:portrait){main{padding:0 10px}header{height:56px}h1{font-size:19px}#logo{padding:6px}#logo svg{width:22px;height:22px}article{grid-template-columns:1fr;grid-template-rows:31% 1fr;gap:8px}section{padding:9px 12px;border-radius:17px;gap:5px}.scene{padding:8px}.scene small{font-size:11px}.tabs button{font-size:11px;padding:5px 9px}.tabs{padding:3px}.scene button.icon{padding:6px}footer{gap:10px;padding:10px 0 max(10px,env(safe-area-inset-bottom))}footer button{min-width:44px;height:46px;padding:10px;gap:4px}#prev span{display:none}small,.legend button{font-size:12px}b{font-size:16px}#counts{gap:6px;font-size:12px}}
-@media(max-height:530px) and (orientation:landscape){main{min-height:335px;padding:0 8px}header{height:44px}#logo{padding:3px}section{padding:6px;gap:2px}footer{padding:5px}footer button{height:40px}b{font-size:15px}}
-#tip{position:fixed;z-index:12;background:#19192cf5;color:white;padding:9px 13px;border-radius:12px;pointer-events:none;font-weight:600;font-size:14px;box-shadow:0 4px 16px #12133133}#tip i{vertical-align:-2px;margin-right:8px;border-color:#ffffff70}#counts{touch-action:none;user-select:none;-webkit-touch-callout:none;gap:2px}#counts span{padding:8px 5px;cursor:pointer;border-radius:8px}#counts span:active{background:#eeeaff}#grid{cursor:crosshair}
-[hidden]{display:none!important}#home{max-width:1080px;margin:auto;padding:0 5vw 60px}#home header{border-bottom:1px solid #dedee9;height:76px}#home strong{font-size:20px;letter-spacing:-1px}#home h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.055em;margin:42px 0 20px}#find{display:flex;background:white;border-radius:16px;border:1px solid #d9d9e7;align-items:center;gap:12px;padding:0 17px;color:#736d92}#find:focus-within{outline:2px solid #7052de}#query{border:0;outline:none;background:none;margin:0;padding:18px 0;font:16px system-ui;color:#222139;min-width:0}#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}#status{margin:24px 0 14px;color:#66647c;font-size:14px}.card{background:white;display:flex;min-width:0;flex-direction:column;border:1px solid #e4e2f1;border-radius:23px;overflow:hidden;cursor:pointer;color:inherit;text-decoration:none}.pic{min-width:0;width:100%;height:235px;background:radial-gradient(ellipse at 48% 40%,#fafaff,#dfd9ff)}.caption{padding:22px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;justify-content:center;min-width:0}.caption b{overflow-wrap:anywhere;font-size:23px}.cta{background:#6045df;color:white;padding:12px 18px;border-radius:12px;font-weight:600;margin-top:8px}.card:hover .cta{background:#4830bf}.card:only-child{grid-column:1/-1}#local{background:none;color:#583bd1;padding:10px 0}#back{padding:9px}header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#counts{min-width:0;overflow:auto;touch-action:pan-x;flex-shrink:1}#counts span{flex:none}#total,header small{flex:none}.plan>.row{gap:5px}#note{font-size:13px;color:#7d4815;background:#fff0d8;border-radius:10px;padding:10px;margin-top:10px}#loadmsg{margin:10px 0;overflow-wrap:anywhere}
-@media(min-width:630px){.card:only-child{flex-direction:row}.card:only-child .pic{width:55%;height:350px}.card:only-child .caption{padding:5%}.card:only-child b{font-size:32px}}
-@media(max-width:629px){#home header{height:62px}#home h1{margin:24px 0 16px}.caption{padding:18px}.pic{height:225px}.caption .cta{width:100%;text-align:center}}
-</style>
-<div id=home><header><div id=logo><svg viewBox="0 0 24 24"><path d="M12 2 2 7v10l10 5 10-5V7L12 2M2 7l10 5 10-5M12 12v10M7 4.5l10 5"/></svg></div><strong class=grow>pix.chile</strong><button id=local><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Abrir .vox</button><input id=files type=file accept=".vox" multiple hidden></header>
-<h1>Guías de armado</h1><label id=find><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id=query type=search placeholder="Buscar una figura" aria-label="Buscar una figura"></label>
-<div id=loadmsg role=status></div><div id=status aria-live=polite></div><div id=list></div></div>
+<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content="#f2eee3"><meta name=referrer content=no-referrer><meta name=robots content="noindex,nofollow"><title>Guías de armado · pix.chile</title>
+<link rel=stylesheet href=estilos.css>
+<div id=home>
+<header class=topbar>
+  <div class=brand>
+    <span id=logo><svg viewBox="0 0 24 24"><path d="M12 2 2 7v10l10 5 10-5V7L12 2M2 7l10 5 10-5M12 12v10M7 4.5l10 5"/></svg></span>
+    <span class=brand-name>pix.chile</span>
+    <span class=brand-tag>guías de armado</span>
+  </div>
+  <span class=grow></span>
+  <button id=local type=button><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Abrir .vox</button>
+  <input id=files type=file accept=".vox" multiple hidden>
+</header>
+<h1>Guías de armado</h1>
+<label id=find>
+  <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+  <input id=query type=search placeholder="Buscar una figura" aria-label="Buscar una figura">
+</label>
+<div id=loadmsg role=status></div>
+<div id=status aria-live=polite></div>
+<div id=list></div>
+</div>
 <div id=tip role=status hidden></div>
-<main hidden id=guide><header><button id=back aria-label="Volver al inicio"><svg viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg></button><h1 class=grow id=title></h1><small id=quantity></small></header>
-<article><section class=scene><div class=row><div class=tabs><button id=progress>Progreso</button><button id=all>Final</button></div><button class=icon id=expand aria-label="Ampliar o cerrar modelo"></button></div>
-<canvas id=model aria-label="Modelo 3D giratorio"></canvas>
-<div class=row><button class=icon id=reset aria-label="Restablecer vista"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg></button><small>Arrastra para girar</small><div class=tabs><button id=minus aria-label="Alejar">−</button><button id=plus aria-label="Acercar">+</button></div></div></section>
-<section class=plan><div class=row><b id=total></b><div id=counts></div><button id=focus aria-label="Ampliar o cerrar plantilla"></button></div><div class=board><canvas id=grid width=50 height=50></canvas></div><div class=legend><button id=ghost aria-pressed=true><i></i>Capa anterior</button><button id=dots aria-pressed=true><i class=dot></i>Apoyo vertical</button></div></section></article>
-<footer><button id=prev><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg><span>Anterior</span></button><div class=grow><div class=row><b id=label aria-live=polite></b><small id=percent></small></div><input id=slide aria-label="Capa" type=range min=1 max=1></div><button id=next>Siguiente<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></footer></main>
+<main hidden id=guide>
+<header class="topbar guide-bar">
+  <button id=back class=btn-icon type=button aria-label="Volver al inicio"><svg viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg></button>
+  <h1 class=grow id=title></h1>
+  <small id=quantity></small>
+</header>
+<article class=sheet>
+  <section class=scene>
+    <div class="row panel-bar">
+      <div class=tabs role=group aria-label="Modo de capas">
+        <button id=progress type=button>Progreso</button>
+        <button id=all type=button>Final</button>
+      </div>
+      <button class="icon btn-icon" id=expand type=button aria-label="Ampliar o cerrar modelo"></button>
+    </div>
+    <div class=stage>
+      <canvas id=model aria-label="Modelo 3D giratorio"></canvas>
+      <span class=stage-label>Vista 3D</span>
+    </div>
+    <div class="row panel-foot">
+      <button class="icon btn-icon" id=reset type=button aria-label="Restablecer vista"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg></button>
+      <small class=hint>Arrastra para girar</small>
+      <div class=tabs role=group aria-label="Zoom">
+        <button id=minus type=button aria-label="Alejar">−</button>
+        <button id=plus type=button aria-label="Acercar">+</button>
+      </div>
+    </div>
+  </section>
+  <section class=plan>
+    <div class="row panel-bar plan-top">
+      <b id=total></b>
+      <div id=counts></div>
+      <button class="icon btn-icon" id=focus type=button aria-label="Ampliar o cerrar plantilla"></button>
+    </div>
+    <div class=board><canvas id=grid width=50 height=50></canvas></div>
+    <div class=legend>
+      <button id=ghost type=button aria-pressed=true><i></i>Capa anterior</button>
+      <button id=dots type=button aria-pressed=true><i class=dot></i>Apoyo vertical</button>
+    </div>
+  </section>
+</article>
+<footer class=transport>
+  <button id=prev type=button aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg><span>Anterior</span></button>
+  <div class=layer-nav>
+    <div class="row layer-meta"><b id=label aria-live=polite></b><small id=percent></small></div>
+    <input id=slide aria-label="Capa" type=range min=1 max=1>
+  </div>
+  <button id=next type=button aria-label="Siguiente"><span>Siguiente</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+</footer>
+</main>
 <script>
 const $=id=>document.getElementById(id),palette=[{"number": 1, "name": "Azul cielo", "color": [32, 181, 244]}, {"number": 2, "name": "Verde", "color": [6, 146, 68]}, {"number": 3, "name": "Magenta", "color": [221, 50, 149]}, {"number": 4, "name": "Verde oscuro", "color": [3, 85, 45]}, {"number": 5, "name": "Naranja", "color": [251, 79, 7]}, {"number": 6, "name": "Gris Oslo", "color": [114, 114, 111]}, {"number": 7, "name": "Rojo", "color": [196, 11, 8]}, {"number": 8, "name": "Dorado", "color": [252, 207, 28]}, {"number": 9, "name": "Zafiro", "color": [11, 37, 143]}, {"number": 10, "name": "Vainilla", "color": [252, 205, 102]}, {"number": 11, "name": "Café oscuro", "color": [53, 24, 15]}, {"number": 12, "name": "Blanco", "color": [248, 242, 223]}, {"number": 13, "name": "Caqui", "color": [174, 77, 37]}, {"number": 14, "name": "Rosado", "color": [253, 171, 193]}, {"number": 15, "name": "Amapola", "color": [242, 34, 24]}, {"number": 16, "name": "Azul", "color": [5, 77, 184]}, {"number": 17, "name": "Verde pastel", "color": [146, 210, 34]}, {"number": 18, "name": "Amatista", "color": [113, 77, 187]}, {"number": 19, "name": "Rosa almendra", "color": [250, 179, 151]}, {"number": 20, "name": "Lila pálido", "color": [194, 171, 217]}, {"number": 21, "name": "Celeste claro", "color": [95, 213, 231]}, {"number": 22, "name": "Azul marino", "color": [12, 29, 62]}, {"number": 23, "name": "Negro", "color": [15, 15, 15]}, {"number": 24, "name": "Marfil", "color": [246, 237, 209]}, {"number": 26, "name": "Rojo vino", "color": [109, 23, 21]}, {"number": 27, "name": "Gris oscuro", "color": [72, 73, 70]}, {"number": 28, "name": "Beige caqui", "color": [185, 174, 120]}, {"number": 29, "name": "Oliva", "color": [118, 99, 3]}, {"number": 30, "name": "Rosa intenso", "color": [250, 83, 96]}, {"number": 31, "name": "Canario", "color": [253, 252, 49]}, {"number": 32, "name": "Menta", "color": [82, 228, 194]}, {"number": 33, "name": "Verde fruta", "color": [61, 220, 100]}, {"number": 34, "name": "Maíz", "color": [254, 206, 10]}, {"number": 35, "name": "Mostaza", "color": [218, 173, 17]}, {"number": 36, "name": "Rosa anaranjado", "color": [250, 62, 50]}, {"number": 38, "name": "Salmón", "color": [232, 37, 3]}, {"number": 39, "name": "Caramelo", "color": [103, 19, 5]}, {"number": 40, "name": "Gris cálido", "color": [86, 67, 51]}, {"number": 41, "name": "Verde jade", "color": [3, 128, 35]}, {"number": 42, "name": "Amarillo", "color": [252, 181, 19]}]
 const colors={},names={},tones={}
@@ -58,19 +110,21 @@ function parseVox(bytes){
 }
 let blocks=[],W,H,L,layers,key,ctx=$('grid').getContext('2d')
 let selected=0,hits=[],holding=null;let n=1,full=false,yaw=.56,pitch=.28,zoom=1
+const token=name=>getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+const theme={grid:token('--color-grid-line'),ghost:token('--color-ghost-piece'),outline:token('--color-rule-strong'),accent:token('--color-accent'),light:token('--color-surface')}
 
 function pressed(id,val){$(id).setAttribute('aria-pressed',val)}
 function active(id){return $(id).getAttribute('aria-pressed')=='true'}
 function update(){
  const last=layers[n-2]||[],now=layers[n-1],counts={}
- ctx.clearRect(0,0,W*50,H*50);ctx.strokeStyle='#dadbe7';ctx.lineWidth=2
+ ctx.clearRect(0,0,W*50,H*50);ctx.strokeStyle=theme.grid;ctx.lineWidth=2
  for(let x=0;x<W;x++)for(let y=0;y<H;y++)ctx.strokeRect(x*50,y*50,50,50)
  function piece([x,y,z,c],shadow){
- ctx.save();if(selected&&(shadow||selected!=c))ctx.globalAlpha=.15;ctx.translate(x*50+25,y*50+25);ctx.fillStyle=shadow?'#d1d0df':colors[c]
+ ctx.save();if(selected&&(shadow||selected!=c))ctx.globalAlpha=.15;ctx.translate(x*50+25,y*50+25);ctx.fillStyle=shadow?theme.ghost:colors[c]
  ctx.beginPath();ctx.roundRect(-23,-23,46,46,6);ctx.fill()
- if(!shadow&&c==12){ctx.strokeStyle='#77798b';ctx.stroke()}
+ if(!shadow&&c==12){ctx.strokeStyle=theme.outline;ctx.stroke()}
  if(!shadow&&active('dots')&&last.some(q=>q[0]==x&&q[1]==y)){
- ctx.beginPath();ctx.arc(0,0,10,0,7);ctx.fillStyle='#ff882b';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2.5;ctx.stroke()}
+ ctx.beginPath();ctx.arc(0,0,10,0,7);ctx.fillStyle=theme.accent;ctx.fill();ctx.strokeStyle=theme.light;ctx.lineWidth=2.5;ctx.stroke()}
  ctx.restore()}
  if(active('ghost'))last.forEach(p=>piece(p,true))
  now.forEach(p=>{piece(p,false);counts[p[3]]=(counts[p[3]]||0)+1})
@@ -200,6 +254,7 @@ function catalog(){
  const q=normalize($('query').value.trim()),items=[...entries.values()].filter(x=>normalize(x.title).includes(q)).sort((a,b)=>a.title.localeCompare(b.title,'es',{numeric:true}))
  $('find').hidden=!entries.size
  $('list').replaceChildren()
+ $('status').classList.toggle('is-empty',!entries.size&&!q)
  $('status').textContent=items.length?items.length+(items.length==1?' figura':' figuras'):q?'No hay coincidencias. Prueba otro nombre.':'Escanea el código QR de tu figura para abrir su guía. También puedes probar con Abrir .vox.'
  for(const item of items){
   let link=document.createElement('a')
