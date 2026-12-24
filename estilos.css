@@ -1,5 +1,6 @@
 :root {
   color-scheme: light;
+  color-scheme: only light;
 
   /* Color: taller / manual impreso */
   --color-paper: #f2eee3;

@@ -1,5 +1,5 @@
-<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content="#f2eee3"><meta name=referrer content=no-referrer><meta name=robots content="noindex,nofollow"><title>Guías de armado · pix.chile</title>
-<link rel=stylesheet href="estilos.css?v=planos1">
+<!doctype html><html lang=es><meta charset=utf-8><meta name=color-scheme content="only light"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content="#f2eee3"><meta name=referrer content=no-referrer><meta name=robots content="noindex,nofollow"><title>Guías de armado · pix.chile</title>
+<link rel=stylesheet href="estilos.css?v=oscuro">
 <div id=home>
 <header class=topbar>
   <div class=brand>
@@ -222,7 +222,7 @@ const mosaic=(()=>{
   c.imageSmoothingEnabled=false
   c.drawImage(data.image,(target.width-scale*data.w)/2,(target.height-scale*data.h)/2,scale*data.w,scale*data.h)
  }
- let data,item,w,h,cells,col,row,only=0,byRow=false,ox,oy,step,base,width,height
+ let data,item,w,h,cells,col,row,only=0,byRow=false,segment=null,ox,oy,step,base,width,height
  const gutter=32,pointers=new Map()
  let lastTap=null,gesture=null,frame=0
  function fit(){
@@ -281,10 +281,10 @@ const mosaic=(()=>{
    for(let x=x0;x<=x1;x++)line(ox+s*x,oy,ox+s*x,oy+h*s,x)
    for(let y=y0;y<=y1;y++)line(ox,oy+s*y,ox+w*s,oy+s*y,y)
   }
-  const px=ox+col*s,py=oy+row*s
+  const [ri,rj]=segment||[col,col+1],py=oy+row*s
   c.strokeStyle='#ae3d13';c.lineWidth=1.6;c.strokeRect(ox,py,w*s,s)
-  c.strokeStyle='white';c.lineWidth=4;c.strokeRect(px,py,s,s)
-  c.strokeStyle='#005bc5';c.lineWidth=2;c.strokeRect(px,py,s,s)
+  c.strokeStyle='white';c.lineWidth=4;c.strokeRect(ox+ri*s,py,(rj-ri)*s,s)
+  c.strokeStyle='#005bc5';c.lineWidth=2;c.strokeRect(ox+ri*s,py,(rj-ri)*s,s)
   c.restore()
   c.textAlign='center';c.textBaseline='middle';c.font='bold 11px monospace'
   function ruler(horizontal,first,last,origin,selected){
@@ -320,7 +320,7 @@ const mosaic=(()=>{
    const b=document.createElement('button')
    b.className='mSwatch'+(col>=start&&col<i?' current':'')
    b.innerHTML=chip(id)+(i===start+1?i:(start+1)+'–'+i)+' · #'+id
-   b.onclick=()=>{only=0;select(start,row,true)}
+   b.onclick=()=>{only=0;segment=[start,i];select(start,row,true,true)}
    runs.append(b)
   }
   if(!total)runs.textContent='Fila vacía'
@@ -328,7 +328,8 @@ const mosaic=(()=>{
   for(const b of $('mColors').children)b.setAttribute('aria-pressed',String(+b.dataset.k===only))
   paint()
  }
- function select(x,y,reveal=false){
+ function select(x,y,reveal=false,keep=false){
+  if(!keep)segment=null
   col=clamp(x,0,w-1);row=clamp(y,0,h-1)
   if(reveal){
    if(ox+col*step<gutter||ox+(col+1)*step>width)ox=(width+gutter)/2-(col+.5)*step
@@ -361,10 +362,10 @@ const mosaic=(()=>{
    const label=document.createElement('label'),menu=document.createElement('select')
    label.innerHTML=chip(id)+'#'+id+' × '+n
    for(const p of palette)menu.add(new Option('#'+p.number+' '+p.name,p.number,false,p.number===id))
-   menu.onchange=()=>{mapping.set(id,+menu.value);cells=groups.map(k=>mapping.get(k)??k);only=0;recount()}
+   menu.onchange=()=>{mapping.set(id,+menu.value);cells=groups.map(k=>mapping.get(k)??k);only=0;segment=null;recount()}
    label.append(menu);$('mMap').append(label)
   }
-  cells=groups;only=0;recount()
+  cells=groups;only=0;segment=null;recount()
  }
  $('mReduce').onchange=adjust
  $('mSave').onclick=()=>{
@@ -376,7 +377,7 @@ const mosaic=(()=>{
  }
  function open(entry,model,direct){
   data=model;item=entry;w=data.w;h=data.h;cells=data.cells
-  pointers.clear();gesture=lastTap=null;only=0;byRow=false
+  pointers.clear();gesture=lastTap=null;only=0;byRow=false;segment=null
   const first=cells.findIndex(Boolean)
   col=first%w;row=Math.floor(first/w)
   try{
