@@ -1,5 +1,5 @@
 <!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content="#f2eee3"><meta name=referrer content=no-referrer><meta name=robots content="noindex,nofollow"><title>Guías de armado · pix.chile</title>
-<link rel=stylesheet href=estilos.css>
+<link rel=stylesheet href="estilos.css?v=achurado">
 <div id=home>
 <header class=topbar>
   <div class=brand>
@@ -168,7 +168,16 @@ function update(){
  function piece([x,y,z,c],shadow){
  ctx.save();if(selected&&(shadow||selected!=c))ctx.globalAlpha=.15;ctx.translate(x*50+25,y*50+25);ctx.fillStyle=shadow?theme.ghost:colors[c]
  ctx.beginPath();ctx.roundRect(-23,-23,46,46,6);ctx.fill()
- if(!shadow){
+ if(shadow){
+  // Recortar el achurado a los bordes redondeados de la pieza anterior.
+  ctx.clip()
+  ctx.beginPath()
+  for(let offset=-32;offset<=32;offset+=16){
+   ctx.moveTo(offset-24,24)
+   ctx.lineTo(offset+24,-24)
+  }
+  ctx.lineWidth=3;ctx.strokeStyle=theme.outline;ctx.stroke()
+ }else{
   const [r,g,b]=tones[c]
   // Marco exterior oscuro y un filo interior claro para los bloques oscuros.
   ctx.lineWidth=3.5;ctx.strokeStyle='#27251f';ctx.stroke()

@@ -18,7 +18,7 @@
   --color-danger: #96251c;
   --color-danger-soft: #f7e2dc;
   --color-grid-line: #d6d0c0;
-  --color-ghost-piece: #c4bead;
+  --color-ghost-piece: #e5e2da;
   --color-pattern: rgba(29, 30, 26, 0.07);
 
   /* Geometría, foco y movimiento */
@@ -762,7 +762,7 @@ main#guide {
   flex: none;
   border: var(--border-strong);
   border-radius: var(--radius-xs);
-  background: var(--color-ghost-piece);
+  background: repeating-linear-gradient(135deg, var(--color-ghost-piece) 0 3px, var(--color-rule-strong) 3px 4px);
 }
 
 .legend .dot {
