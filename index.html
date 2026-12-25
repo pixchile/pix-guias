@@ -16,6 +16,10 @@
   <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
   <input id=query type=search placeholder="Buscar una figura" aria-label="Buscar una figura">
 </label>
+<div id=viewTools hidden style="margin:12px 0;font-size:13px">
+  <button id=exportViews type=button style="text-decoration:underline">Exportar vistas 3D</button>
+  · Para publicar, sube vistas.json a la carpeta modelos del repositorio fuente.
+</div>
 <div id=loadmsg role=status></div>
 <div id=status aria-live=polite></div>
 <div id=list></div>
@@ -91,7 +95,8 @@
     </div>
     <div class="row panel-foot">
       <button class="icon btn-icon" id=reset type=button aria-label="Restablecer vista"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg></button>
-      <small class=hint>Arrastra para girar</small>
+      <button hidden id=saveView type=button aria-live=polite style="font-size:12px;min-height:36px">Guardar vista inicial</button>
+      <small id=dragHint class=hint>Arrastra para girar</small>
       <div class=tabs role=group aria-label="Zoom">
         <button id=minus type=button aria-label="Alejar">−</button>
         <button id=plus type=button aria-label="Acercar">+</button>
@@ -539,9 +544,42 @@ function initialYaw({blocks}){
  const turns=orientations.get(key)
  return turns===undefined?DEFAULT_YAW:-(.45+turns*Math.PI/2)
 }
-let homeYaw=DEFAULT_YAW
-let picked=null,selected=0,hits=[],holding=null;let n=1,full=false,yaw=homeYaw,pitch=VIEW_TILT,zoom=1
-function resetView(){yaw=homeYaw;pitch=VIEW_TILT;zoom=1}
+const publishedViews={} // vistas-3d
+const viewsKey='pix:vistas3d:v1'
+let localViews={}
+try{localViews=JSON.parse(localStorage.getItem(viewsKey))||{}}catch{}
+function initialView(item,data){
+ const view=(item.local&&localViews[data.viewId])||publishedViews[data.viewId]
+ return Array.isArray(view)&&view.length===3&&view.every(Number.isFinite)
+  ? view : [initialYaw(data),VIEW_TILT,1]
+}
+let homeView=[DEFAULT_YAW,VIEW_TILT,1],viewTimer
+function viewControls(item,data){
+ const button=$('saveView')
+ clearTimeout(viewTimer)
+ button.hidden=!item.local||!data.viewId
+ $('dragHint').hidden=!button.hidden
+ button.textContent='Guardar vista inicial'
+ button.onclick=button.hidden?null:()=>{
+  homeView=[yaw,pitch,zoom]
+  localViews[data.viewId]=homeView
+  try{
+   localStorage.setItem(viewsKey,JSON.stringify(localViews))
+   button.textContent='Vista guardada ✓'
+  }catch{button.textContent='Solo en memoria · Exporta'}
+  clearTimeout(viewTimer)
+  viewTimer=setTimeout(()=>button.textContent='Guardar vista inicial',2200)
+ }
+}
+$('exportViews').onclick=()=>{
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([JSON.stringify({...publishedViews,...localViews},null,2)],{type:'application/json'}))
+ link.download='vistas.json'
+ link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+let picked=null,selected=0,hits=[],holding=null;let n=1,full=false,yaw=DEFAULT_YAW,pitch=VIEW_TILT,zoom=1
+function resetView(){[yaw,pitch,zoom]=homeView}
 const token=name=>getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 const theme={grid:token('--color-grid-line'),ghost:token('--color-ghost-piece'),outline:token('--color-rule-strong'),accent:token('--color-accent'),light:token('--color-surface')}
 
@@ -761,9 +799,10 @@ function add(file,read,local=false){
  entries.set(id,{id,file,title:file.slice(0,-4).replace(/[_-]+/g,' '),read,local})
 }
 function get(item){
- return item.data??=item.read().then(bytes=>{
+ return item.data??=item.read().then(async bytes=>{
   if(bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71)return mosaic.parse(bytes,item.local)
   const data=parseVox(bytes)
+  if(data.L>1&&crypto.subtle)data.viewId=await sha256hex(bytes)
   return data.L===1?mosaic.fromVox(data,item.local):data
  }).catch(e=>{item.data=null;throw e})
 }
@@ -774,6 +813,7 @@ const observer=new IntersectionObserver(rows=>{for(let row of rows)if(row.isInte
 function catalog(){
  observer.disconnect()
  const q=normalize($('query').value.trim()),items=[...entries.values()].filter(x=>normalize(x.title).includes(q)).sort((a,b)=>a.title.localeCompare(b.title,'es',{numeric:true}))
+ $('viewTools').hidden=!Object.keys(localViews).length
  $('find').hidden=!entries.size
  $('list').replaceChildren()
  $('status').classList.toggle('is-empty',!entries.size&&!q)
@@ -794,7 +834,7 @@ function catalog(){
      meta.textContent=data.w+' × '+data.h+' · '+data.cells.filter(Boolean).length+' piezas · 2D'
      return
     }
-    render(canvas,canvas.getContext('2d'),data.blocks,data.L,true,initialYaw(data),VIEW_TILT,1,0,[])
+    render(canvas,canvas.getContext('2d'),data.blocks,data.L,true,...initialView(item,data),0,[])
     meta.textContent=data.blocks.length+' piezas · '+data.L+' capas · '+data.ids.length+(data.ids.length==1?' color':' colores')
     const resume=saved(item)
     if(resume>1&&resume<=data.L)cta.textContent='Continuar en capa '+resume+' →'
@@ -832,7 +872,7 @@ async function route(){
    $('slide').max=L
    let unit=Math.min(50,Math.floor(3000/Math.max(W,H)))
    $('grid').width=W*unit;$('grid').height=H*unit;ctx.setTransform(unit/50,0,0,unit/50,0,0)
-   homeYaw=initialYaw(data);resetView();full=false;holding=null;selected=0;picked=null
+   homeView=initialView(item,data);viewControls(item,data);resetView();full=false;holding=null;selected=0;picked=null
    update();window.scrollTo(0,0);return
   }catch(e){$('loadmsg').textContent=e.message}
  }else if(location.hash)$('loadmsg').textContent='Esta guía no está disponible. Si es local, vuelve a abrir su archivo.'
@@ -850,7 +890,7 @@ window.onhashchange=route
 window.addEventListener('resize',()=>{if(!$('home').hidden)catalog()})
 const te=new TextEncoder(),td=new TextDecoder()
 async function sha256hex(s){
- const d=new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode(s)))
+ const d=new Uint8Array(await crypto.subtle.digest('SHA-256',typeof s==='string'?te.encode(s):s))
  return [...d].map(b=>b.toString(16).padStart(2,'0')).join('')
 }
 async function loadGuide(slug){
