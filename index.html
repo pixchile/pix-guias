@@ -215,6 +215,19 @@ const mosaic=(()=>{
   if(!cells.some(Boolean))throw Error('El PNG no tiene piezas visibles.')
   return {flat:true,w,h,image,cells,pixels:local?pixels:null}
  }
+ function fromVox(data,local){
+  const {W:w,H:h,layers}=data
+  if(w>256||h>256)throw Error('Usa un modelo de hasta 256 × 256 píxeles.')
+  const cells=new Array(w*h).fill(0)
+  for(const [x,y,,c] of layers[0])cells[y*w+x]=c
+  if(!cells.some(Boolean))throw Error('El modelo no tiene piezas visibles.')
+  const image=document.createElement('canvas')
+  image.width=w;image.height=h
+  const c=image.getContext('2d')
+  cells.forEach((k,i)=>{if(k){c.fillStyle=colors[k];c.fillRect(i%w,Math.floor(i/w),1,1)}})
+  const pixels=local?cells.map(k=>k?[...tones[k]]:null):null
+  return {flat:true,w,h,image,cells,pixels}
+ }
  function thumbnail(data,target){
   const c=target.getContext('2d')
   target.width=target.clientWidth*2;target.height=target.clientHeight*2
@@ -373,7 +386,7 @@ const mosaic=(()=>{
   const output=document.createElement('canvas');output.width=w;output.height=h
   const context=output.getContext('2d')
   cells.forEach((k,i)=>{if(k){context.fillStyle=colors[k];context.fillRect(i%w,Math.floor(i/w),1,1)}})
-  const link=document.createElement('a');link.download=item.file;link.href=output.toDataURL('image/png');link.click()
+  const link=document.createElement('a');link.download=item.file.replace(/\.vox$/i,'.png');link.href=output.toDataURL('image/png');link.click()
  }
  function open(entry,model,direct){
   data=model;item=entry;w=data.w;h=data.h;cells=data.cells
@@ -447,7 +460,7 @@ const mosaic=(()=>{
   e.preventDefault()
  }
  new ResizeObserver(()=>{if(!panel.hidden&&(canvas.clientWidth!==width||canvas.clientHeight!==height))fit()}).observe(canvas)
- return {open,parse,thumbnail}
+ return {open,parse,thumbnail,fromVox}
 })()
 
 function parseVox(bytes){
@@ -747,7 +760,13 @@ function add(file,read,local=false){
  const id=(local?'local/':'')+file
  entries.set(id,{id,file,title:file.slice(0,-4).replace(/[_-]+/g,' '),read,local})
 }
-function get(item){return item.data??=item.read().then(bytes=>bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71?mosaic.parse(bytes,item.local):parseVox(bytes)).catch(e=>{item.data=null;throw e})}
+function get(item){
+ return item.data??=item.read().then(bytes=>{
+  if(bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71)return mosaic.parse(bytes,item.local)
+  const data=parseVox(bytes)
+  return data.L===1?mosaic.fromVox(data,item.local):data
+ }).catch(e=>{item.data=null;throw e})
+}
 function saved(item){
  try{return +localStorage.getItem('pix:'+item.id)||0}catch{return 0}
 }
