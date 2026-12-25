@@ -378,6 +378,12 @@
     "rev": "05da3ae9e96ae6a07763"
   },
   {
+    "id": "8bd2a90e8a20b629476e",
+    "name": "Broly",
+    "pieces": 838,
+    "rev": "ac53c320f08af9415e0d"
+  },
+  {
     "id": "db4be81ef6fc2827c546",
     "name": "Browt",
     "pieces": 565,
@@ -1318,12 +1324,6 @@
     "name": "Spinda",
     "pieces": 1640,
     "rev": "137fa62515764d62edb5"
-  },
-  {
-    "id": "085d3c54be576a38107b",
-    "name": "Sprigatito Grande",
-    "pieces": 3619,
-    "rev": "23f0c2776e8061b76052"
   },
   {
     "id": "083cf515d6d2e0289bc7",
